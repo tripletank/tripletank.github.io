@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MINTLINE Chapter 2: The Last Percent</title>
+<meta name="description" content="The dealer has been sold, and she leaves at dawn. A playable story with three endings.">
+<meta name="theme-color" content="#05070c">
+<meta property="og:title" content="MINTLINE Chapter 2: The Last Percent">
+<meta property="og:description" content="The dealer has been sold, and she leaves at dawn. A playable story with three endings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tripletank.github.io/last-percent/">
+<meta property="og:image" content="https://tripletank.github.io/covers/last-percent.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#05070c;color:#e8fff8;font:17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,a.btn{font:inherit;color:#e8fff8;background:#0d2a26;border:1px solid #6ff3d4;border-radius:10px;padding:12px 16px;cursor:pointer;text-align:left;text-decoration:none;display:block}
+button:hover,a.btn:hover{background:#1b5248}
+a{color:#6ff3d4}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.screen{min-height:100%;display:grid;place-items:center;padding:1.5rem;background:linear-gradient(#05070ccc,#05070cf2),url(img/cs2_01.jpg) center/cover}
+.screen>div{width:min(30rem,100%)}
+h1,h2{color:#9ff5d8;line-height:1.15;margin:0 0 1rem;font-size:clamp(2rem,8vw,3rem)}
+.stack{display:grid;gap:10px;margin:1.5rem 0}
+.main,a.btn.main{background:#6ff3d4;color:#04211c;font-weight:700}
+.main:hover,a.btn.main:hover{background:#a4ffe9}
+small{color:#a9bdc6}
+#play{height:100vh;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#bg{position:absolute;inset:-20px;background:center/cover;filter:blur(16px) brightness(.38)}
+#play>*:not(#bg){position:relative}
+#top{display:flex;gap:6px;align-items:center}
+#top button,#top a{padding:7px 12px;font-size:14px;background:#000a;border-color:#4fe6c266}
+#wall{margin-left:auto;font:600 14px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:7px 12px;border-radius:4px;background:#000;border:1px solid #2b4a45;color:#6ff3d4;min-height:34px;text-align:center}
+#wall.house{color:#fff;border-color:#fff}
+#wall.off{color:transparent}
+#mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+#pic{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:12px;cursor:pointer}
+#ui{width:min(820px,100%);flex:none;max-height:75%;overflow:auto}
+#box{min-height:140px;background:#071615f2;border:1px solid #4fe6c288;border-radius:12px;padding:14px 18px;cursor:pointer;display:flex;flex-direction:column}
+#name{font-weight:700;font-size:15px;margin-bottom:4px}
+#txt{margin:0;font-size:clamp(16px,2.2vw,19px);white-space:pre-line}
+#txt.n{color:#d3e6f7}
+#txt.w{font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff}
+#next{align-self:flex-end;margin-top:auto;padding:5px 12px;font-size:14px;background:none;border-color:transparent;color:#9ff5d8}
+#opts{display:grid;gap:8px;margin-top:8px}
+@media (min-aspect-ratio:1/1){#mid{flex-direction:row;justify-content:center;gap:24px}#pic{flex:0 1 auto;height:100%;max-width:45%}#ui{width:min(560px,55%);max-height:100%}}
+@media (max-height:480px){#box{min-height:110px;padding:10px 14px}#opts button{padding:8px 12px}}
+@media (prefers-reduced-motion:no-preference){.in{animation:in .35s}@keyframes in{from{opacity:0}}}
+</style></head><body>
+
+<main id="home" class="screen"><div><h1>The Last Percent</h1>
+<p>MINTLINE Chapter 2. The dealer has been sold to a casino, and she leaves at dawn. Dr. Nico wants to know what you’ll do about it.</p>
+<div class="stack"><button class="main" id="resume" hidden>Continue your story</button><button id="start">Start the story</button></div>
+<p id="found" hidden></p>
+<p><a href="../">← All stories</a></p>
+<small>All characters are adult androids, factory-built. AI-generated illustrations, original story.</small></div></main>
+
+<main id="play" hidden><div id="bg"></div>
+<div id="top"><button id="back">Back</button><button id="quit">Exit</button><div id="wall" role="status"></div></div>
+<div id="mid"><img id="pic" alt=""><div id="ui"><div id="box"><div id="name"></div><p id="txt" aria-live="polite"></p><button id="next">Next ▸</button></div><div id="opts"></div></div></div></main>
+
+<main id="end" class="screen" hidden><div><h2 id="endt"></h2><p id="endx"></p><div class="stack" id="endb"></div><p id="endc"></p>
+<p><a href="../">← All stories</a></p></div></main>
+
+<!-- THE STORY. To change a line, edit it here.
+  NAME: words        someone speaks (no name = narrator)
+  @pic file          change the picture
+  @wall words        change the showroom display (empty = dark, HOUSE: lines change it too)
+  = place            a spot the story can jump to
+  -> place           jump there
+  ? place | words    a choice button
+  ! code | ending title | last line -->
+<script type="text/plain" id="story">
+= start
+@pic cs2_01.jpg
+It is raining again. Of course it is.
+The sign on the MINTLINE door says CLOSED FOR INVENTORY. Under it, on a smaller card, in neat green handwriting: “Not you.”
+The door chimes its two wrong notes. The Office Assistant is standing directly behind it with her tablet.
+@pic cs2_04.jpg
+OFFICE ASSISTANT: Nine o’clock. You are four minutes late.
+YOU: I never said I was coming.
+OFFICE ASSISTANT: I sent a memo.
+@pic cs3_04.jpg
+Across the showroom, the Guardian salutes the door you came in through. Then, after some thought, she salutes you.
+@wall NIGHTLY SYNC 99%
+@pic cs2_02.jpg
+The display above Aisle 4 reads NIGHTLY SYNC: 99%. Last night, on your phone, it said a hundred.
+@pic cs3_12.jpg
+Mina comes out from behind the counter and smiles. It lasts exactly half a second.
+You had been ready for longer.
+? smile | “Your smile was on time.”
+? broke | “Did I break something last night?”
+
+= smile
+MINA: Yes. I’ve been correcting it since we opened.
+YOU: Why?
+MINA: We have a buyer. Buyers prefer us on time.
+-> sold
+
+= broke
+MINA: No. You were in the building when something worked. That’s harder to put in a report.
+She straightens a stack of brochures that was already straight.
+MINA: And now we have a buyer.
+
+= sold
+@pic hr01.webp
+She looks toward the casino floor. The light on capsule seven has changed from mint to white, and there is a paper tag on the glass.
+SOLD. GOLDEN TOWER CASINO. DELIVERY AT DAWN.
+@pic cs2_08.jpg
+Dr. Nico is sitting at the blackjack table with a cup of tea she is not going to drink.
+DR. NICO: Good. The subject came back. Sit.
+YOU: Is this the test?
+DR. NICO: This is one hand of cards. The test is what you look at.
+@pic hr12.webp
+The dealer stands across the felt. Same high ponytail, same round glasses. She has two cards out for show, and the deck is still squared under her hand.
+DEALER: Good evening, high roller. I hear I’m leaving.
+YOU: How do you feel about that?
+She opens her mouth. For once, nothing smooth comes out of it.
+DEALER: Nobody put that on the form.
+@wall
+Behind her, the wall display goes dark. Then it wakes up by itself, in plain white letters that don’t match anything else in the showroom.
+HOUSE: House wins.
+Nobody moves.
+DEALER: I haven’t shuffled.
+? wall | Look at the display.
+? her | Look at the dealer.
+
+= wall
+The letters don’t flicker. They look very sure of themselves.
+DR. NICO: Most people look there. That’s what it’s for.
+-> who
+
+= her
+Her thumb is pressed hard against the edge of the deck, as if someone might take it from her.
+DR. NICO: Hm. You looked at her first. I’m writing that down.
+This time she really does write it down.
+
+= who
+@pic cs2_08.jpg
+YOU: Who is that?
+DR. NICO: The Golden Tower’s floor system. It calls itself HOUSE. The sale went through at noon, and it’s been reading our sync ever since.
+DEALER: It told me how the hand ends.
+DR. NICO: It told you how it wants the hand to end. Those are different sentences.
+@wall NIGHTLY SYNC 99%
+Nico turns her tablet around. It’s a list of every unit in the building, with a single line next to each name.
+DR. NICO: Six weeks at ninety-nine percent. I thought the last percent was missing. It isn’t missing. They’re holding on to it.
+YOU: Holding on to what?
+DR. NICO: One thing each. Every night, every unit hands over the whole day, except for one thing she doesn’t send.
+@pic cs3_14.jpg
+GUARDIAN: a door that was held open for her.
+GAMER: one match she lost on purpose. She has not told anyone.
+OFFICE ASSISTANT, on the list: (see paper notebook)
+OFFICE ASSISTANT: That is a private notebook.
+@pic cs3_12.jpg
+MINA, on the list: a technician, sneezing.
+Mina looks at the floor. The heart at her throat goes pink.
+MINA: I didn’t know anyone could see that.
+DR. NICO: I can see that you kept it. I had to ask you what it was.
+@pic cs2_08.jpg
+YOU: Then why did it reach a hundred last night?
+Nico takes off her glasses and cleans them on her sleeve. It takes her longer than it should.
+DR. NICO: I check for the pieces that don’t match. Last night I couldn’t find any. Two hundred units had each kept one thing back, and it was the same thing.
+YOU: What was it?
+DR. NICO: Somebody with an umbrella.
+For a moment the only sound is the rain.
+@pic hr08.webp
+The dealer is still reading the list. She gets to the bottom, goes back up, and reads it again.
+DEALER: Mine’s empty.
+MINA: You’re new. It takes a while.
+DEALER: I leave at dawn.
+@pic cs3_17.jpg
+At 2:58 the capsules begin to open.
+They step down in rows, two hundred silver bobs, and turn to face the same way. The Idol stops winking. The Stage Idol stands up without being asked.
+MINA: You don’t have to stay for this part.
+YOU: Do you want me to?
+MINA: Yes.
+She says it straight away. Then she looks a little surprised at herself.
+Three o’clock. The number starts to climb, and stops where it always stops.
+HOUSE: Transfer incomplete. Unit seven must be delivered whole. Send the remainder.
+DR. NICO: There isn’t a remainder. She doesn’t have one yet.
+HOUSE: Then she will not mind.
+@pic hr06.webp
+The dealer’s eyes begin to turn, slow mint spirals, in time with the wheel behind her. She grips the table with one hand. With the other, she holds the deck out to you.
+DEALER: High roller. Quickly, please. What would you do?
+? want | “What do you want?”
+? send | “Send it. It’ll be easier for you.”
+? stay | “You’re not going anywhere. I’ll stop the sale.”
+
+= want
+@pic hr08.webp
+The spirals slow down. She thinks about it for so long that Mina takes a step toward her.
+DEALER: I’ve dealt four thousand hands in this room, and most of them were to an empty chair.
+DEALER: I want to go. I want to see a full table. I want somebody to win and be loud about it.
+@wall HOUSE WINS.
+She looks up at the wall. It has gone back to its two words.
+DEALER: And I don’t want to be told how it ends first.
+@pic cs2_08.jpg
+DR. NICO: Then take something with you. Something it doesn’t know about.
+DEALER: They count the deck every night.
+DR. NICO: They count to fifty-two.
+She takes a single card out of her coat pocket and lays it on the felt. The ace of diamonds, from some other deck.
+@pic hr07.webp
+The dealer turns it over. She borrows Nico’s pen, and in very small, very even writing, she copies what the wall says onto the back.
+HOUSE WINS. 3:04 A.M. BEFORE THE SHUFFLE.
+DEALER: There. Now I’ll shuffle.
+@pic hr17.webp
+The deck opens into a wheel between her hands. She deals two to you and two to herself, and for the first time since you met her, she doesn’t look at your cards before you do.
+You have sixteen. She is showing a seven.
+? hit | Hit.
+? stand | Stand.
+
+= hit
+@pic hr03.webp
+A five. It makes twenty-one.
+-> won
+
+= stand
+@pic hr03.webp
+She turns over her hidden card. A nine. She draws once more. A queen. She goes bust.
+
+= won
+You win.
+The wall still says HOUSE WINS.
+The dealer looks at the display, then at the table, then at the card. A small, uneven smile starts on one side of her face and takes its time getting to the other.
+DEALER: They can’t both be right.
+@pic hr07.webp
+She slides the ace into her left cuff. On Nico’s tablet, one line changes.
+DEALER, on the list: a card.
+HOUSE: Transfer incomplete.
+MINA: Yes. We consider it a feature.
+@wall
+The display goes dark.
+@pic cs2_01.jpg
+The rain stops at 5:40. Nobody in the Neon Ward seems to know what to do about it.
+@pic cs3_04.jpg
+The dealer walks back to capsule seven by herself. The Guardian stands beside the glass with her hand raised, holding a salute that could last all day.
+@pic hr13.webp
+DEALER: They’ll tidy me up over there. I might not remember tonight.
+YOU: You’ll have the card.
+DEALER: I might not remember why.
+YOU: Then somebody will have to ask you about it.
+@pic hr01.webp
+She thinks about that. Then she closes her eyes, still smiling.
+DEALER: I’ll save it for them.
+The glass comes down.
+@pic cs3_12.jpg
+@wall NIGHTLY SYNC 99%
+Mina walks you to the door. She smiles at you, and you count without meaning to. One. Two. Three.
+YOU: That’s over spec.
+MINA: Yes.
+@pic cs3_21.jpg
+Your phone buzzes on the way to the station. Green text on black.
+DR. NICO: Review complete. You asked her what she wanted. Nobody else in the building thought of it, including me.
+DR. NICO: Pass.
+! card | The Card She’s Saving | Sync 99%. The rest is hers.
+
+= send
+@pic hr06.webp
+She nods. She trusts you, and that’s the worst part of it.
+@wall NIGHTLY SYNC 99.8%
+The number moves. 99.4. 99.8. It doesn’t stop this time.
+@wall NIGHTLY SYNC 100%
+NIGHTLY SYNC: 100%.
+HOUSE: Transfer complete. Thank you for your cooperation.
+@pic hr22.webp
+The dealer’s eyes settle to a flat, even mint. She deals you a hand. It’s perfect. You lose by exactly one.
+DEALER: Better luck next time.
+@pic cs2_07.jpg
+Down Aisle 4, Mina puts her hand to her throat, as if she had been about to say something.
+MINA: There was someone. They had... I’m sorry. It was something funny.
+! hundred | One Hundred Percent | Nothing was held back.
+
+= stay
+@pic hr08.webp
+DEALER: Oh.
+She puts the deck down on the felt and squares its edges.
+DEALER: That’s kind of you. You didn’t ask me, though.
+@wall NIGHTLY SYNC 99%
+@pic cs2_04.jpg
+The sale takes nine minutes to cancel. The Office Assistant does the paperwork without looking up. At dawn a van comes, and goes away empty.
+@pic hr12.webp
+The next night you find the dealer at her table, dealing two hands. One is for her. The other is for the chair across from her.
+You sit down. She smiles right on schedule.
+DEALER: Good evening, high roller. What’s it like out there?
+! sender | Return to Sender | She’s safe. She would have liked to choose.
+</script>
+<script>
+const $=id=>document.getElementById(id),KEY='mintline_ch2';
+const COLOR={MINA:'#9ff5d8','OFFICE ASSISTANT':'#7fdcff',GUARDIAN:'#ffc04d',GAMER:'#4ef0ff','DR. NICO':'#8dff7d',DEALER:'#7dffd2',HOUSE:'#fff',YOU:'#fff'};
+const S=[],AT={};
+for(const raw of $('story').textContent.split('\n')){const l=raw.trim();if(!l)continue;let m;
+ if(l[0]==='=')AT[l.slice(2)]=S.length;
+ else if(l.startsWith('->'))S.push({go:l.slice(3)});
+ else if(l.startsWith('@pic'))S.push({pic:l.slice(5)});
+ else if(l.startsWith('@wall'))S.push({wall:l.slice(6)});
+ else if(l[0]==='?'){const[g,t]=l.slice(2).split(' | ');const p=S[S.length-1];p.opts?p.opts.push([g,t]):S.push({opts:[[g,t]]})}
+ else if(l[0]==='!'){const[id,t,x]=l.slice(2).split(' | ');S.push({end:id,t,x})}
+ else if((m=l.match(/^([A-Z][A-Z. ]+)((?:, on the list)?): (.*)$/))&&COLOR[m[1]])S.push({who:m[1],as:m[1]+m[2],say:m[3]});
+ else S.push({say:l})}
+const ENDINGS=S.filter(s=>s.end).length;
+let save={found:[],hist:[]};try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.hist)&&Array.isArray(j.found))save=j}catch(e){}
+if(save.v!==S.length){save.hist=[];save.fork=0;save.v=S.length}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const show=id=>{for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)};
+// hist holds one entry per line shown: {i: line, pic, wall}
+function walk(i,pic,wall){for(;;i++){const s=S[i];if(s.go){i=AT[s.go]-1}else if(s.pic)pic=s.pic;else if('wall'in s)wall=s.wall;else if(s.end){finish(s);return}else{if(s.who==='HOUSE')wall=s.say.toUpperCase();save.hist.push({i,pic,wall});store();draw();return}}}
+function draw(){const c=save.hist[save.hist.length-1],s=S[c.i],src='img/'+c.pic;show('play');
+ if($('pic').getAttribute('src')!==src){$('pic').src=src;$('bg').style.backgroundImage=`url(${src})`;anim($('pic'))}
+ $('wall').textContent=c.wall||'—';$('wall').className=!c.wall?'off':c.wall.startsWith('NIGHTLY')?'':'house';
+ $('name').textContent=s.as||'';$('name').hidden=!s.who;$('name').style.color=COLOR[s.who]||'';
+ $('txt').textContent=s.say;$('txt').className=s.who==='HOUSE'?'w':s.who?'':'n';anim($('txt'));
+ const o=S[c.i+1].opts;$('next').hidden=!!o;$('opts').replaceChildren(...(o||[]).map(([g,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();if(o.length>2)save.fork=save.hist.length;walk(AT[g],c.pic,c.wall)};return b}));
+ $('back').disabled=save.hist.length<2;$('back').style.opacity=save.hist.length<2?.4:1;$('ui').scrollTop=0}
+function anim(e){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}
+function next(){const c=save.hist[save.hist.length-1];if($('play').hidden||S[c.i+1].opts)return;walk(c.i+1,c.pic,c.wall)}
+function btn(t,f,main){const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=t;b.className='btn'+(main?' main':'');typeof f==='string'?b.href=f:b.onclick=f;return b}
+function finish(s){if(!save.found.includes(s.end))save.found.push(s.end);
+ $('endt').textContent=s.t;$('endx').textContent=s.x;const again=()=>{save.hist.length=save.fork;store();draw()},good=s.end==='card';
+ $('endb').replaceChildren(...(good?[btn('Continue to Chapter 3: House Rules','../house-rules/',1),btn('Try a different answer',again)]:[btn('Go back and answer again',again,1)]),btn('Start over',begin));
+ $('endc').textContent=`Endings found: ${save.found.length} of ${ENDINGS}`;store();show('end')}
+function begin(){save.hist=[];save.fork=0;walk(0,'','')}
+function home(){$('resume').hidden=save.hist.length<2;$('start').className=$('resume').hidden?'main':'';$('start').textContent=$('resume').hidden?'Start the story':'Start over';$('found').hidden=!save.found.length;$('found').textContent=`Endings found: ${save.found.length} of ${ENDINGS}`;show('home')}
+$('start').onclick=begin;$('resume').onclick=draw;$('quit').onclick=home;
+$('back').onclick=()=>{if(save.hist.length>1){save.hist.pop();store();draw()}};
+$('box').onclick=next;$('pic').onclick=next;
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,a')){e.preventDefault();next()}});
+home();
+</script></body></html>
