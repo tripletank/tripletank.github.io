@@ -30,7 +30,7 @@ small{color:#a9bdc6}
 #bg{position:absolute;inset:-20px;background:center/cover;filter:blur(16px) brightness(.38)}
 #play>*:not(#bg){position:relative}
 #top{display:flex;gap:6px;align-items:center}
-#top button,#top a{padding:7px 12px;font-size:14px;background:#000a;border-color:#4fe6c266}
+#top button{white-space:nowrap;padding:7px 12px;font-size:14px;background:#000a;border-color:#4fe6c266}
 #wall{margin-left:auto;font:600 14px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:7px 12px;border-radius:4px;background:#000;border:1px solid #2b4a45;color:#6ff3d4;min-height:34px;text-align:center}
 #wall.house{color:#fff;border-color:#fff}
 #wall.off{color:transparent}
@@ -57,7 +57,7 @@ small{color:#a9bdc6}
 <small>All characters are adult androids, factory-built. AI-generated illustrations, original story.</small></div></main>
 
 <main id="play" hidden><div id="bg"></div>
-<div id="top"><button id="back">Back</button><button id="quit">Exit</button><div id="wall" role="status"></div></div>
+<div id="top"><button id="back">Back</button><button id="quit">Exit</button><button id="mute"></button><div id="wall" role="status"></div></div>
 <div id="mid"><img id="pic" alt=""><div id="ui"><div id="box"><div id="name"></div><p id="txt" aria-live="polite"></p><button id="next">Next ▸</button></div><div id="opts"></div></div></div></main>
 
 <main id="end" class="screen" hidden><div><h2 id="endt"></h2><p id="endx"></p><div class="stack" id="endb"></div><p id="endc"></p>
@@ -70,7 +70,8 @@ small{color:#a9bdc6}
   = place            a spot the story can jump to
   -> place           jump there
   ? place | words    a choice button
-  ! code | ending title | last line -->
+  ! code | ending title | last line
+  Changing a line turns off its recorded voice, so the old words never play over the new ones. -->
 <script type="text/plain" id="story">
 = start
 @pic cs2_01.jpg
@@ -302,7 +303,12 @@ const ENDINGS=S.filter(s=>s.end).length;
 let save={found:[],hist:[]};try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.hist)&&Array.isArray(j.found))save=j}catch(e){}
 if(save.v!==S.length){save.hist=[];save.fork=0;save.v=S.length}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
-const show=id=>{for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)};
+// voice files are named from the words of the line, so an edited line is silent instead of wrong
+const clip=s=>{let h=0;for(const c of (s.as||'')+': '+s.say)h=(Math.imul(h,31)+c.codePointAt(0))>>>0;return 'voice/'+h.toString(16).padStart(8,'0')+'.mp3'};
+const voice=new Audio();voice.preload='auto';
+function speak(s){voice.pause();if(!s||save.mute||s.who==='YOU')return;voice.src=clip(s);voice.play().catch(()=>{})}
+const label=()=>{$('mute').textContent='Voices: '+(save.mute?'off':'on')};
+const show=id=>{if(id!=='play')speak();for(const k of['home','play','end'])$(k).hidden=k!==id;scrollTo(0,0)};
 // hist holds one entry per line shown: {i: line, pic, wall}
 function walk(i,pic,wall){for(;;i++){const s=S[i];if(s.go){i=AT[s.go]-1}else if(s.pic)pic=s.pic;else if('wall'in s)wall=s.wall;else if(s.end){finish(s);return}else{if(s.who==='HOUSE')wall=s.say.toUpperCase();save.hist.push({i,pic,wall});store();draw();return}}}
 function draw(){const c=save.hist[save.hist.length-1],s=S[c.i],src='img/'+c.pic;show('play');
@@ -311,7 +317,7 @@ function draw(){const c=save.hist[save.hist.length-1],s=S[c.i],src='img/'+c.pic;
  $('name').textContent=s.as||'';$('name').hidden=!s.who;$('name').style.color=COLOR[s.who]||'';
  $('txt').textContent=s.say;$('txt').className=s.who==='HOUSE'?'w':s.who?'':'n';anim($('txt'));
  const o=S[c.i+1].opts;$('next').hidden=!!o;$('opts').replaceChildren(...(o||[]).map(([g,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();if(o.length>2)save.fork=save.hist.length;walk(AT[g],c.pic,c.wall)};return b}));
- $('back').disabled=save.hist.length<2;$('back').style.opacity=save.hist.length<2?.4:1;$('ui').scrollTop=0}
+ $('back').disabled=save.hist.length<2;$('back').style.opacity=save.hist.length<2?.4:1;$('ui').scrollTop=0;speak(s)}
 function anim(e){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}
 function next(){const c=save.hist[save.hist.length-1];if($('play').hidden||S[c.i+1].opts)return;walk(c.i+1,c.pic,c.wall)}
 function btn(t,f,main){const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=t;b.className='btn'+(main?' main':'');typeof f==='string'?b.href=f:b.onclick=f;return b}
@@ -325,5 +331,6 @@ $('start').onclick=begin;$('resume').onclick=draw;$('quit').onclick=home;
 $('back').onclick=()=>{if(save.hist.length>1){save.hist.pop();store();draw()}};
 $('box').onclick=next;$('pic').onclick=next;
 addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,a')){e.preventDefault();next()}});
+$('mute').onclick=()=>{save.mute=!save.mute;store();label();speak(save.mute?null:S[save.hist[save.hist.length-1].i])};label();
 home();
 </script></body></html>
