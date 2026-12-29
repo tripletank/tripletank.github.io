@@ -4,7 +4,7 @@
 'use strict';
 
 /* ---------- Understanding what was typed (spelling mistakes are fine) ---------- */
-const FIX={cannot:'cant',cnt:'cant',wanna:'want to',gonna:'going to',u:'you',ur:'your',r:'are',pls:'please',plz:'please',thx:'thanks',ty:'thanks',luv:'love',
+const FIX={__proto__:null,cannot:'cant',cnt:'cant',wanna:'want to',gonna:'going to',u:'you',ur:'your',r:'are',pls:'please',plz:'please',thx:'thanks',ty:'thanks',luv:'love',
  athsma:'asthma',asma:'asthma',azma:'asthma',astma:'asthma',asthama:'asthma',autsim:'autism',autisum:'autism',atism:'autism',kms:'kill myself'};
 // Real words that sit one letter away from a word Nico listens for.
 const REAL=new Set(['lovely','quite','tried','thing','things','sleet','breast','breaths']);
