@@ -48,3 +48,4 @@ test('every button leads somewhere',()=>{ // walk every button, a few steps deep
  const seen=new Set();const walk=(m,chips,d)=>{for(const c of chips){const k=c+'|'+(m.flow?m.flow.id+(m.flow.n||'')+!!m.flow.task+!!m.flow.part:'');if(seen.has(k)||d>9)continue;seen.add(k);
   const x=structuredClone(m),r=ask(c,x);ok.ok(r.chips.length&&r.lines.length,c);ok.doesNotMatch(all(r),/don’t have a good answer|not sure what you need|I’m listening. Do you want|undefined|null/,k);walk(x,r.chips,d+1)}};
  const m=N.fresh();walk(m,N.hello(m).chips,0);ok.ok(seen.size>=50,String(seen.size))});
+test('odd words never break her',()=>{for(const t of ['constructor','__proto__','toString','','   ','💚','???','1','a'.repeat(5000)])ok.ok(ask(t).lines.length,t)});
