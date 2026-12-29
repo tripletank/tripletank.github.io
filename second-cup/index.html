@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Second Cup · A companion with Nico</title>
+<meta name="description" content="Check in with Nico, keep a routine, and find help for overload and asthma. Everything stays on your device.">
+<meta name="theme-color" content="#0a0d11">
+<meta property="og:title" content="Second Cup">
+<meta property="og:description" content="Check in with Nico, keep a routine, and find help for overload and asthma.">
+<meta property="og:image" content="https://tripletank.github.io/covers/second-cup.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0a0d11;--panel:#141a20;--line:#2b3640;--text:#dde3e6;--soft:#aab5be;--mint:#8ff5c8;--gold:#e2b04a;--red:#ff9d8a;--redbg:#3a1512;--size:18px}
+.big{--size:22px}
+.plain{--bg:#1d1f21;--panel:#26292b;--line:#3c4144;--text:#d6d7d4;--soft:#b3b6b3;--mint:#b4cdbf;--gold:#cbbd9b;--red:#e6b0a4;--redbg:#3a2623}
+*{box-sizing:border-box}
+html{font-size:var(--size);background:var(--bg)}
+body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--text);font:1rem/1.55 Georgia,'Times New Roman',serif;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.plain body{font-family:system-ui,sans-serif}
+[hidden]{display:none!important}
+#art{display:none}
+main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+section{max-width:42rem;margin:0 auto;padding:1.25rem 1.1rem 2.5rem}
+h1{font-weight:400;font-size:1.6rem;line-height:1.2;color:var(--mint);margin:0 0 .4rem}
+h2{font-weight:400;font-size:1.2rem;line-height:1.3;color:var(--mint);margin:2.2rem 0 .5rem}
+p{margin:0 0 .8rem}.soft{color:var(--soft);font-size:.9rem}
+a{color:var(--mint)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-block;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.6rem 1rem;min-height:48px;text-align:left;text-decoration:none;color:var(--mint);line-height:1.35}
+button:hover,.btn:hover{border-color:var(--mint)}
+button.main{background:var(--mint);border-color:var(--mint);color:#0a0d11}
+button.link{background:none;border:0;padding:.5rem 0;text-decoration:underline;text-underline-offset:.2em;font-size:.9rem}
+.btn.call{background:var(--red);border-color:var(--red);color:#1a0806;font-size:1.15rem;padding:.75rem 1.3rem}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],input[type=tel],input[type=time],input[type=datetime-local],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;min-height:48px}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+textarea{min-height:5rem;resize:vertical;display:block}
+input[type=checkbox],input[type=radio]{width:1.35rem;height:1.35rem;accent-color:var(--mint);flex:none;margin:0}
+label.f{display:block;margin:0 0 1rem}label.f span{display:block;margin-bottom:.3rem}
+fieldset{border:0;margin:0 0 1.1rem;padding:0}legend{padding:0;margin-bottom:.3rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.opt{display:inline-flex;align-items:center;gap:.6rem;min-height:48px;padding-right:1rem;cursor:pointer}
+.tick{display:flex;align-items:center;gap:.8rem;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}
+.tick span{flex:1}.tick.done span{color:var(--soft);text-decoration:line-through}
+ol,ul{margin:0 0 1rem;padding-left:1.5rem}li{margin-bottom:.45rem}
+/* talk */
+#talk{height:100%;padding-bottom:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:.5rem}
+#top{display:flex;align-items:center;gap:.8rem}#top img{width:48px;height:48px;border-radius:50%}#top h1{margin:0;font-size:1.25rem}#top p{margin:0}#top a{margin-left:auto;padding:.6rem 0;white-space:nowrap}
+.plain #top img{display:none}
+#log{overflow-y:auto;padding:.5rem 0}
+.n{margin:0 2.5rem .7rem 0;white-space:pre-line;overflow-wrap:anywhere}
+.y{margin:1rem 0 1rem auto;width:fit-content;max-width:85%;background:color-mix(in srgb,var(--gold) 20%,var(--bg));border-radius:14px 14px 3px 14px;padding:.5rem .9rem;overflow-wrap:anywhere}
+.urgent{border-left:4px solid var(--red);padding-left:.8rem}
+.copy{border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:0 0 .8rem;background:var(--panel)}.copy p{margin:0 0 .6rem}
+#chips{display:flex;flex-wrap:wrap;gap:.5rem;max-height:34vh;overflow-y:auto;padding:3px}
+#say{display:flex;gap:.5rem;padding:.4rem 0 .9rem}
+/* breathing */
+#now{background:var(--redbg);border-radius:10px;padding:1.1rem 1.2rem 1.2rem;margin-bottom:1rem}#now h2{margin:0 0 .5rem;color:var(--red)}#now h2+ul{margin-bottom:1rem}
+#cup{width:9rem;height:7rem;border:3px solid var(--soft);border-top-width:1px;border-radius:.5rem .5rem 3.2rem 3.2rem;overflow:hidden;position:relative;margin:.5rem 0 1rem}
+#tea{position:absolute;inset:0;background:var(--gold);transform-origin:bottom;transform:scaleY(.08);transition:transform linear}
+#count{font-size:1.4rem;min-height:2.2rem}
+.entry{border-bottom:1px solid var(--line);padding:.7rem 0;display:flex;gap:1rem;justify-content:space-between;align-items:start}.entry p{margin:0}
+/* cards */
+dialog{color-scheme:light;border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#fff;color:#000}
+#cardin{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:2rem;padding:1.5rem;max-width:50rem;margin:0 auto}
+#cardtext{font:600 clamp(1.7rem,6.5vw,3.2rem)/1.3 system-ui,sans-serif;white-space:pre-line;margin:0;overflow-wrap:anywhere}
+dialog textarea{background:#fff;color:#000;border-color:#555;min-height:12rem;font-size:1.2rem}
+dialog button,dialog button.main{background:#fff;color:#000;border-color:#000}
+/* reminder strip and tabs */
+#due{max-width:42rem;margin:0 auto;padding:.8rem 1.1rem;display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:2px solid var(--gold)}#due p{margin:0}
+nav{border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);max-width:42rem;margin:0 auto}
+nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:.2rem;font-size:min(.88rem,3.7vw);line-height:1.15;color:var(--soft);text-decoration:none;border-top:3px solid transparent}
+nav a[aria-current]{color:var(--mint);border-color:var(--mint)}
+@media(min-width:1000px){body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#art{display:block;grid-row:1/3;background:url(img/morning.jpg) 64% center/cover}.plain body{grid-template-columns:1fr}.plain #art{display:none}}
+@media(prefers-reduced-motion:reduce){#tea{transition:none!important}}
+</style></head><body>
+<div id="art"></div>
+<main id="scroll">
+<section id="talk"><div id="top"><img src="img/nico.jpg" width="160" height="160" alt=""><div><h1>Nico</h1><p class="soft">A story character</p></div><a href="../">All stories</a></div>
+<div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation with Nico"></div><div id="chips"></div>
+<form id="say"><input type="text" id="msg" aria-label="Message to Nico" placeholder="Type here. Any spelling." autocomplete="off" maxlength="1000"><button class="main">Send</button></form></section>
+<section id="day" hidden></section>
+<section id="calm" hidden></section>
+<section id="breath" hidden></section>
+<section id="settings" hidden></section>
+</main>
+<div><div id="due" role="status" hidden></div>
+<nav aria-label="Pages"><div><a href="#talk">Talk</a><a href="#day">My day</a><a href="#calm">Calm</a><a href="#breath">Breathing</a><a href="#settings">Settings</a></div></nav></div>
+<dialog id="card" aria-label="Card to show someone"><div id="cardin"></div></dialog>
+<script src="nico.js"></script><script src="app.js"></script>
+</body></html>
