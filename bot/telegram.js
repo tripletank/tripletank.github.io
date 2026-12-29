@@ -65,4 +65,3 @@ async function signIn(){
   if(!awake){awake=true;console.log('\nNico is awake. Open https://t.me/'+me.username+' and press Start.\nLeave this window open. Closing it puts her to sleep.')}
   for(const u of updates){offset=u.update_id+1;try{await handle(u.message)}catch(e){console.error('Could not answer a message:',e.message)}}}
 })();
-console.log('Starting…');
