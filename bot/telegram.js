@@ -36,6 +36,11 @@ async function say(id,r){ // messages to copy go out alone, so they are easy to 
  if(text.length)out.push(text.join('\n\n'));
  for(let i=0;i<out.length;i++)await send(id,out[i],i===out.length-1?r.chips:null)}
 
+// The menu button next to the message box: [command, what the menu says, what it means to Nico]
+const MENU=[['checkin','Four quick questions','check in with me'],['calm','It’s too much right now','it’s too much'],['breathe','I can’t breathe well','i can’t breathe well'],['words','Help me word a message','help me word something'],['stuck','I can’t get started','i can’t get started'],
+ ['remind','Set a reminder','set a reminder'],['reminders','See my reminders','my reminders'],['week','How my week has been','how have i been'],['plan','My asthma action plan','my plan'],['memory','What Nico remembers','what do you remember'],['story','Tell me a short story','tell me a story'],['help','What Nico can do','help']];
+const COMMANDS=new Map([['/start','hello'],...MENU.map(([c,,means])=>['/'+c,means])]);
+
 async function handle(m){
  if(!m||!m.chat||m.chat.type!=='private')return;
  const id=m.chat.id;
@@ -44,12 +49,19 @@ async function handle(m){
  if(id!==data.owner&&process.env.NICO_OPEN!=='1')return send(id,'This is someone’s private bot. If you are in trouble, call your local emergency number.');
  const mem=data.chats[id]=data.chats[id]||Nico.fresh();if(process.env.NICO_EMERGENCY)mem.sos=process.env.NICO_EMERGENCY;
  if(typeof m.text!=='string'){save();return send(id,'I can only read words right now. Can you type it?')}
- const text=new Map([['/start','hello'],['/help','help'],['/reminders','my reminders']]).get(m.text.trim().split(/[\s@]/)[0])||m.text;
+ mem.app='telegram';call('sendChatAction',{chat_id:id,action:'typing'}).catch(()=>{}); // the “typing…” dots; fine if they fail
+ const text=COMMANDS.get(m.text.trim().toLowerCase().split(/[\s@]/)[0])||m.text;
  const r=(m.text.startsWith('/start')&&Nico.hello(mem))||Nico.reply(text,mem);
  mem.greeted=true;save();await say(id,r)}
 
 async function remind(){for(const[id,mem]of Object.entries(data.chats)){if(+id!==data.owner&&process.env.NICO_OPEN!=='1')continue;
- for(const r of Nico.due(mem,new Date(),30)){try{await send(id,'It’s '+Nico.clock(r.time)+'. '+r.text.charAt(0).toUpperCase()+r.text.slice(1)+'.')}catch(e){r.last='';console.error('Reminder not sent, will retry:',why(e))}save()}}}
+ const missed=[],back=(r,e)=>{if(r.date){if(!mem.reminders.includes(r))mem.reminders.push(r)}else r.last='';console.error('Reminder not sent, will retry:',why(e))};
+ // Emergency buttons stay on screen: a reminder never replaces them.
+ const busy=mem.flow&&['breath','watch','dark'].includes(mem.flow.id);
+ for(const r of Nico.due(mem,new Date(),30,missed)){
+  const chips=/\bcheck ?in\b/i.test(r.text)?['Check in with me','Remind me in 10 minutes']:['I did it','Remind me in 10 minutes'];
+  try{await send(id,'It’s '+Nico.clock(r.time)+'. '+r.text.charAt(0).toUpperCase()+r.text.slice(1)+'.',busy?null:chips);mem.nudge={what:r.text,at:Date.now()}}catch(e){back(r,e)}save()}
+ if(missed.length){try{await send(id,'I was asleep, so I missed '+(missed.length===1?'this reminder':'these reminders')+':\n'+missed.map(r=>'• '+Nico.when(r)+': '+r.text).join('\n')+'\nIf it’s medicine, check that you haven’t already taken it.')}catch(e){missed.forEach(r=>back(r,e))}save()}}}
 
 // The token comes from TELEGRAM_BOT_TOKEN, or from token.txt, or is asked for once and then kept in token.txt.
 function ask(){return new Promise(done=>{const rl=require('readline').createInterface({input:process.stdin,output:process.stdout});let got=false;
@@ -71,6 +83,6 @@ async function signIn(){
   try{updates=await call('getUpdates',{offset,timeout:awake?50:0,allowed_updates:['message']},65)}
   catch(e){if(e.code===401||e.code===404){console.error('Telegram did not accept the token. Copy it again from BotFather.');process.exit(1)}
    if(e.code===409)console.error('Another copy of this bot is already running. Close it.');else console.error('Connection problem, trying again:',why(e));await wait(e.after||5);continue}
-  if(!awake){awake=true;console.log('\nNico is awake. Open https://t.me/'+me.username+' and press Start.\nLeave this window open. Closing it puts her to sleep.')}
+  if(!awake){awake=true;call('setMyCommands',{commands:MENU.map(([command,description])=>({command,description}))}).catch(e=>console.error('The menu button could not be set:',why(e)));console.log('\nNico is awake. Open https://t.me/'+me.username+' and press Start.\nLeave this window open. Closing it puts her to sleep.')}
   for(const u of updates){offset=u.update_id+1;try{await handle(u.message);if(!answered){answered=true;console.log('It works: she answered a message.')}}catch(e){console.error('Could not answer a message:',why(e))}}}
 })();
