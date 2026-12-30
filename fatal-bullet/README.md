@@ -2,7 +2,11 @@
 
 Four mods for the **PC (Steam)** version. They run through UE4SS and don't change any of the game's own files.
 
-> **Not yet tested in the real game.** They pass their tests in a simulated game, but nobody has run them in Fatal Bullet itself. Back up your save first, and expect to adjust something after the first Scout report.
+> **These mods don't work on the current Steam version. Don't install UE4SS for them.** The game uses Easy Anti-Cheat. In a test on a real PC on 30 December 2026, it rejected UE4SS's loader file (`dwmapi.dll`, "Untrusted system file") and the game wouldn't start until the file was removed. All four mods need UE4SS, so none of them can run. They have only ever run in a simulated game.
+>
+> If you already added UE4SS and the game won't start, remove `dwmapi.dll` and the `ue4ss` folder from `SAOFB\Binaries\Win64`.
+>
+> The rest of this page is kept for reference.
 
 | Mod | Key | What it does |
 |---|---|---|
@@ -16,6 +20,8 @@ Four mods for the **PC (Steam)** version. They run through UE4SS and don't chang
 1. Get **UE4SS for Fatal Bullet** from [GameBanana](https://gamebanana.com/tools/25417) and put its files in the game's `SAOFB\Binaries\Win64` folder.
 2. Double-click `install.bat`. It finds the game through Steam, or asks you for the folder.
 3. Start the game and load your save.
+
+`install.bat` stops without changing anything if it finds Easy Anti-Cheat in the game folder.
 
 `uninstall.bat` removes these mods and leaves UE4SS and your other mods alone.
 

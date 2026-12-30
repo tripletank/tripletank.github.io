@@ -108,6 +108,17 @@ if ($Uninstall) {
     exit 0
 }
 
+# Easy Anti-Cheat refuses UE4SS's loader file, and then the game won't start.
+$gameRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $win64))
+if (Test-Path -LiteralPath (Join-Path $gameRoot "EasyAntiCheat")) {
+    Write-Host ""
+    Write-Host "This copy of the game uses Easy Anti-Cheat, which blocks UE4SS."
+    Write-Host "These mods can't run without UE4SS, and the game won't start with it."
+    Write-Host "If you already added UE4SS, remove dwmapi.dll and the ue4ss folder from:"
+    Write-Host "  $win64"
+    Stop-Here "Nothing was changed."
+}
+
 if (-not $mods) {
     Write-Host ""
     Write-Host "One thing is missing: UE4SS, the tool that loads these mods."
