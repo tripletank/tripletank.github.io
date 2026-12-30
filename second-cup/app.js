@@ -41,8 +41,8 @@ function talk(){$('log').replaceChildren(...S.log.flatMap(line));chips();if(!S.m
 
 /* ---------- My day ---------- */
 let edit=false;const later={};
-function ics(r){const now=new Date(),d=today().replace(/-/g,''),t=r.time.replace(':','')+'00',esc=r.text.replace(/[\\;,]/g,'\\$&').replace(/\n/g,' '),stamp=now.toISOString().replace(/[-:]|\.\d+/g,'');
- file('reminder.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Second Cup//EN','BEGIN:VEVENT','UID:'+stamp+'-'+Math.random().toString(36).slice(2)+'@second-cup','DTSTAMP:'+stamp,'DTSTART:'+d+'T'+t,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+esc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))}
+function ics(r){const now=new Date(),d=(r.date||today()).replace(/-/g,''),t=r.time.replace(':','')+'00',esc=r.text.replace(/[\\;,]/g,'\\$&').replace(/\n/g,' '),stamp=now.toISOString().replace(/[-:]|\.\d+/g,'');
+ file('reminder.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Second Cup//EN','BEGIN:VEVENT','UID:'+stamp+'-'+Math.random().toString(36).slice(2)+'@second-cup','DTSTAMP:'+stamp,'DTSTART:'+d+'T'+t,'DURATION:PT5M',...(r.date?[]:['RRULE:FREQ='+(r.dow?'WEEKLY;BYDAY='+r.dow.map(n=>['SU','MO','TU','WE','TH','FR','SA'][n]).join(','):'DAILY')]),'SUMMARY:'+esc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))}
 function day(){const t=today(),again=()=>{save();day()};
  const list=(l,li)=>{
   const left=l.items.filter(i=>i.d!==t),head=h('h2',{},l.name);
@@ -55,7 +55,7 @@ function day(){const t=today(),again=()=>{save();day()};
   h('div',{class:'row'},h('label',{class:'opt'},h('input',{type:'checkbox',checked:S.one,onchange:e=>{S.one=e.target.checked;again()}}),'Show one step at a time'),h('button',{class:'link',onclick:()=>{edit=!edit;day()}},edit?'Finish changing':'Change my lists')),
   ...S.lists.flatMap(list),
   h('h2',{},'Reminders'),h('p',{class:'soft'},'This page can only remind you while it’s open. For one that always rings, add it to your phone calendar or set a phone alarm.'),
-  ...S.mem.reminders.map((r,n)=>h('div',{class:'entry'},h('p',{},h('strong',{},Nico.clock(r.time)),' '+r.text),h('div',{},h('button',{class:'link',onclick:()=>ics(r)},'Add to calendar'),' ',h('button',{class:'link','aria-label':'Remove '+r.text,onclick:()=>{S.mem.reminders.splice(n,1);again()}},'Remove')))),
+  ...S.mem.reminders.map((r,n)=>h('div',{class:'entry'},h('p',{},h('strong',{},r.date||r.dow?Nico.when(r):Nico.clock(r.time)),' '+r.text),h('div',{},h('button',{class:'link',onclick:()=>ics(r)},'Add to calendar'),' ',h('button',{class:'link','aria-label':'Remove '+r.text,onclick:()=>{S.mem.reminders.splice(n,1);again()}},'Remove')))),
   h('form',{style:'margin-top:1rem',onsubmit:e=>{e.preventDefault();const f=e.target.elements;if(!f.what.value.trim()||!f.time.value)return;Nico.addReminder(S.mem,f.time.value,f.what.value,new Date());again()}},
    h('label',{class:'f'},h('span',{},'What'),h('input',{type:'text',name:'what',placeholder:'Take my inhaler',maxlength:80,required:true})),h('label',{class:'f'},h('span',{},'When, every day'),h('input',{type:'time',name:'time',required:true})),h('button',{},'Add reminder')))}
 
