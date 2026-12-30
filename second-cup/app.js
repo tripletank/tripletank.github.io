@@ -125,8 +125,8 @@ function settings(){const sw=(k,label)=>h('label',{class:'tick'},h('input',{type
 const PAGES={talk,day,calm,breath,settings};
 function go(){const p=PAGES[location.hash.slice(1)]?location.hash.slice(1):'talk';stopPacer();clearInterval(sinceTimer);if(window.speechSynthesis)speechSynthesis.cancel();
  for(const k in PAGES)$(k).hidden=k!==p;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));PAGES[p]();$('scroll').scrollTop=0}
-function remind(){const r=Nico.due(S.mem,new Date(),1440);if(!r.length)return;save();
- const old=$('due').hidden?[]:[...$('due').querySelectorAll('p')];$('due').replaceChildren(h('div',{},old,r.map(x=>h('p',{},h('strong',{},Nico.clock(x.time)),' '+x.text))),h('button',{onclick:()=>$('due').hidden=true},'OK'));$('due').hidden=false}
+function remind(){const late=[],r=Nico.due(S.mem,new Date(),1440,late);if(!r.length&&!late.length)return;save();
+ const old=$('due').hidden?[]:[...$('due').querySelectorAll('p')];$('due').replaceChildren(h('div',{},old,late.map(x=>h('p',{},h('strong',{},'Missed: '+Nico.when(x)),' '+x.text)),r.map(x=>h('p',{},h('strong',{},Nico.clock(x.time)),' '+x.text))),h('button',{onclick:()=>$('due').hidden=true},'OK'));$('due').hidden=false}
 let shown=today();
 addEventListener('hashchange',go);setInterval(remind,15000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;remind();if(shown!==today()){shown=today();if(location.hash==='#day')day()}});

@@ -71,7 +71,7 @@ const HEAR={
  thanks:['thanks','thank you','appreciate'],
  hello:['hi','hello','hey','yo','sup','hiya','heya'],
  how:['how are you','how you doing','hows it going','whats up','how are things'],
- talk:['just talk','talk to me','lets talk','chat','keep me company'],
+ talk:['just talk','just keep me company','talk to me','lets talk','chat','keep me company'],
  kept:['what do you remember','what do you know about me','do you remember me'],
  yes:['yes','yeah','yep','yup','ok','okay','sure'],no:['no','nope','nah'],
 };
@@ -125,9 +125,9 @@ function breathing(mem,w){
  return say(L,['It’s getting better','It’s not better','I don’t have my inhaler','I’m OK, just talking'],{urgent:true,call:mem.sos,open:'breath'})}
 function callNow(mem,why){mem.flow={id:'breath'};
  return say(['Call '+mem.sos+' now.',why||'You can say: “I have asthma and I can’t breathe well. I need an ambulance.” Then say your address.','Stay sitting up. If someone is near you, show them this screen.'],['It’s getting better','I’m OK, just talking'],{urgent:true,call:mem.sos,open:'breath'})}
-function poison(mem){mem.flow={id:'dark',n:0};
+function poison(mem){mem.flow={id:'dark',n:0,pills:true};
  return say(['Call '+mem.sos+' now, even if you feel OK. Some pills do their harm hours later.','In the US you can also call Poison Control, day or night: 1-800-222-1222. Keep the bottle with you so you can read them the label.','Then call or text 988, or get someone to sit with you. You should have a real person with you for this.'],
-  ['Help me tell someone','I’m safe, just sad'],{urgent:true,crisis:true,call:mem.sos})}
+  ['I called for help','Help me tell someone'],{urgent:true,crisis:true,call:mem.sos})}
 function crisis(mem){mem.flow={id:'dark',n:0};
  return say(['I’m glad you told me. I’m a program, so I can’t keep you safe by myself. You should have a real person with you for this.',
   'In the US, call or text 988. It’s free and someone is there day and night. You can text if talking is hard.',
@@ -151,6 +151,11 @@ const FLOWS={
  // After someone says they might hurt themselves: ask once if they are safe before moving on.
  dark(t,w,mem){
   const f=mem.flow;
+  // Feeling OK after too many pills is not the same as being safe, so only a call ends this one.
+  if(f.pills){
+   if(has(w,['called help','called 911','called them','im calling','on the phone'])&&!has(w,['not called','havent called','didnt call'])){mem.flow=null;return say(['Good. That was the right thing to do. Do what they tell you, and stay near another person if you can.','988 is there too, at any hour.'],['Help me tell someone','Just keep me company'],{crisis:true})}
+   if(f.n<3){f.n++;return say(['Please call '+mem.sos+' or Poison Control at 1-800-222-1222 now. Pills can do harm hours later, even if you feel OK.','If talking is hard, hand the phone to someone near you.'],['I called for help','Help me tell someone'],{urgent:true,crisis:true,call:mem.sos})}
+   mem.flow=null;return null}
   if(has(w,HEAR.no)||has(w,['not safe','not sure']))return say(['Call '+mem.sos+' or 988 now, or go to where another person is.','You can say: “I’m not safe by myself.” That is enough.'],['Help me tell someone','I’m safe, just sad'],{urgent:true,crisis:true,call:mem.sos});
   if(has(w,['im safe','safe now'])||has(w,HEAR.yes)){mem.flow=null;return say(['Thank you for telling me.','988 is there later too, at any hour. Do you want company, or help telling someone?'],['Just talk','Help me tell someone','It’s too much'])}
   if(f.n){mem.flow=null;return null}
